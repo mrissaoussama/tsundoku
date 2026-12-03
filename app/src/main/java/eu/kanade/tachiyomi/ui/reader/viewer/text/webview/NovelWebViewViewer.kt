@@ -1116,7 +1116,8 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
                     if (request == null || !request.isForMainFrame || !request.hasGesture()) return false
                     // Tapped links never navigate the reader away from the chapter.
                     val url = request.url
-                    if (url.scheme == "http" || url.scheme == "https") activity.openInBrowser(url)
+                    val isWebLink = url.scheme == "http" || url.scheme == "https"
+                    if (isWebLink && !NovelWebViewHosts.isReserved(url.toString())) activity.openInBrowser(url)
                     return true
                 }
 
@@ -1126,6 +1127,7 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
                 ): android.webkit.WebResourceResponse? {
                     val url = request?.url?.toString() ?: return null
                     styler.interceptFont(url)?.let { return it }
+                    if (NovelWebViewHosts.isReserved(url)) return emptyNotFound()
                     val fallbackChapterId =
                         currentPage?.chapter?.chapter?.id ?: currentChapters?.currChapter?.chapter?.id
                     val fallbackLoader = activity.viewModel.state.value.viewerChapters?.currChapter?.pageLoader
@@ -2088,7 +2090,8 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
         // chapters via the toolbar (instead of tapping the inline retry banner) destroys the banner
         // DOM but leaves the flag set, permanently disabling infinite-scroll auto-append.
         nextLoadRequiresManualRetry = false
-        webView.loadDataWithBaseURL(resolveWebViewBaseUrl(chapterPath), html, "text/html", "UTF-8", null)
+        val baseUrl = resolveWebViewBaseUrl(chapterPath) ?: NovelWebViewHosts.LOCAL_BASE_URL
+        webView.loadDataWithBaseURL(baseUrl, html, "text/html", "UTF-8", null)
     }
 
     // Memoized: the manga URL is fixed for the viewer's lifetime, and getMangaUrl() does a source
@@ -2103,6 +2106,16 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
 
     private fun resolveWebViewBaseUrl(chapterUrl: String?): String? =
         NovelWebViewChapterMeta.resolveWebViewBaseUrl(chapterUrl, resolvedMangaUrl(), sourceBaseUrl())
+
+    private fun emptyNotFound(): android.webkit.WebResourceResponse =
+        android.webkit.WebResourceResponse(
+            "text/plain",
+            null,
+            404,
+            "Not Found",
+            emptyMap(),
+            java.io.ByteArrayInputStream(ByteArray(0)),
+        )
 
     // Site url of the current source, so relative asset paths in chapter HTML resolve like a browser.
     private fun sourceBaseUrl(): String? = when (val source = activity.viewModel.getSource()) {
