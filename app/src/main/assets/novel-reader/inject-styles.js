@@ -5,6 +5,7 @@
 //   __CSS__       — JSON-quoted string (produced by quoteForJson) of the CSS body
 //   __KEEP_POSITION__ — true to keep the element at the top of the viewport in place
 //   __CONTAINER_ID__, __CHAPTER_TAG__, __DIVIDER_CLASS__ — reader wrappers that can't anchor the position
+//   __TSUNDOKU_OBJECT_NAME__ — global holding runtime.updateChapterBoundaries
 
 (function () {
     var style = document.getElementById('__STYLE_ID__');
@@ -41,6 +42,7 @@
         var shift = anchor.getBoundingClientRect().top - anchorTop;
         if (shift !== 0) window.scrollBy(0, shift);
         // Chapter tracking reads the boundaries, which moved with the dividers.
-        if (typeof window.updateChapterBoundaries === 'function') window.updateChapterBoundaries();
+        var runtime = window.__TSUNDOKU_OBJECT_NAME__ && window.__TSUNDOKU_OBJECT_NAME__.runtime;
+        if (runtime && typeof runtime.updateChapterBoundaries === 'function') runtime.updateChapterBoundaries();
     }
 })();

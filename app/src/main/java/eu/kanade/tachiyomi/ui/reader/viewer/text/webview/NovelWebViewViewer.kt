@@ -98,7 +98,7 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
     private companion object {
         const val REMEMBER_MENU_ITEM_ID = 0xBEEF // arbitrary unique ID
         const val ATTR_DATA_EDITABLE = "data-tsundoku-editable"
-        const val ID_EDIT_MODE_STYLE = "edit-mode-style"
+        const val ID_EDIT_MODE_STYLE = "tsundoku-edit-mode-style"
         const val SEEK_ECHO_SUPPRESS_MS = 350L
         const val AUTO_SCROLL_START_VERIFY_MS = 400L
         const val AUTO_SCROLL_MAX_START_ATTEMPTS = 3
@@ -467,22 +467,22 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
                 var state = window.__tdTtsState || (window.__tdTtsState = {});
                 if (!state.styleEl) {
                     state.styleEl = document.createElement('style');
-                    state.styleEl.id = 'td-tts-highlight-style';
+                    state.styleEl.id = 'tsundoku-tts-highlight-style';
                     state.styleEl.textContent =
-                        '.td-tts-highlight-bg{background:var(--td-tts-highlight-bg)!important;color:var(--td-tts-highlight-text)!important;border-radius:6px;padding:0 .2em;}' +
-                        '.td-tts-highlight-underline{text-decoration:underline 2px var(--td-tts-highlight-bg)!important;text-underline-offset:0.2em;}' +
-                        '.td-tts-highlight-outline{outline:2px solid var(--td-tts-highlight-bg)!important;outline-offset:2px;border-radius:8px;padding:0 .2em;}' +
-                        '$CHAPTER_TAG_NAME:has(.td-tts-highlight-outline){contain:layout style;}' ;
+                        '.tsundoku-tts-highlight-bg{background:var(--tsundoku-tts-highlight-bg)!important;color:var(--tsundoku-tts-highlight-text)!important;border-radius:6px;padding:0 .2em;}' +
+                        '.tsundoku-tts-highlight-underline{text-decoration:underline 2px var(--tsundoku-tts-highlight-bg)!important;text-underline-offset:0.2em;}' +
+                        '.tsundoku-tts-highlight-outline{outline:2px solid var(--tsundoku-tts-highlight-bg)!important;outline-offset:2px;border-radius:8px;padding:0 .2em;}' +
+                        '$CHAPTER_TAG_NAME:has(.tsundoku-tts-highlight-outline){contain:layout style;}' ;
                     document.head.appendChild(state.styleEl);
                 }
 
-                document.documentElement.style.setProperty('--td-tts-highlight-bg', '$highlightColor');
-                document.documentElement.style.setProperty('--td-tts-highlight-text', '$highlightTextColor');
+                document.documentElement.style.setProperty('--tsundoku-tts-highlight-bg', '$highlightColor');
+                document.documentElement.style.setProperty('--tsundoku-tts-highlight-text', '$highlightTextColor');
 
                 var paragraphs = $TTS_COLLECT_PARAGRAPHS_JS;
 
                 if (state.currentEl) {
-                    state.currentEl.classList.remove('td-tts-highlight-bg', 'td-tts-highlight-underline', 'td-tts-highlight-outline');
+                    state.currentEl.classList.remove('tsundoku-tts-highlight-bg', 'tsundoku-tts-highlight-underline', 'tsundoku-tts-highlight-outline');
                 }
 
                 var targetIndex = Math.min(Math.max($paragraphIndex, 0), Math.max(paragraphs.length - 1, 0));
@@ -494,11 +494,11 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
 
                 var style = $highlightStyle;
                 if (style === 'underline') {
-                    target.classList.add('td-tts-highlight-underline');
+                    target.classList.add('tsundoku-tts-highlight-underline');
                 } else if (style === 'outline') {
-                    target.classList.add('td-tts-highlight-outline');
+                    target.classList.add('tsundoku-tts-highlight-outline');
                 } else {
-                    target.classList.add('td-tts-highlight-bg');
+                    target.classList.add('tsundoku-tts-highlight-bg');
                 }
 
                 state.currentEl = target;
@@ -524,7 +524,7 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
             (function() {
                 var state = window.__tdTtsState;
                 if (state && state.currentEl) {
-                    state.currentEl.classList.remove('td-tts-highlight-bg', 'td-tts-highlight-underline', 'td-tts-highlight-outline');
+                    state.currentEl.classList.remove('tsundoku-tts-highlight-bg', 'tsundoku-tts-highlight-underline', 'tsundoku-tts-highlight-outline');
                     state.currentEl = null;
                 }
             })();
@@ -985,7 +985,8 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
                 // scrollTo(0,0) BEFORE updateChapterBoundaries so boundary callbacks
                 // report 0% progress instead of a stale scroll position from the old content.
                 window.scrollTo(0, 0);
-                if (typeof window.updateChapterBoundaries === 'function') window.updateChapterBoundaries();
+                var rt = window.$TSUNDOKU_OBJECT_NAME && window.$TSUNDOKU_OBJECT_NAME.runtime;
+                if (rt && typeof rt.updateChapterBoundaries === 'function') rt.updateChapterBoundaries();
             })();
         """.trimIndent()
 
@@ -1941,8 +1942,8 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
                     if (diff > 0) {
                         window.scrollTo(0, oldScrollY + diff);
                     }
-                    if (typeof window.updateChapterBoundaries === 'function') {
-                        window.updateChapterBoundaries();
+                    if (typeof window.$TSUNDOKU_OBJECT_NAME?.runtime?.updateChapterBoundaries === 'function') {
+                        window.$TSUNDOKU_OBJECT_NAME.runtime.updateChapterBoundaries();
                     }
                     if (window.Android && window.Android.onScrollRestoreComplete) {
                         window.Android.onScrollRestoreComplete($token);
@@ -2005,13 +2006,13 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
                 // the whole-document branch and reports the current chapter's position as a fraction of
                 // both chapters (e.g. 70% -> 50%) until the rAF rebuild catches up. The rAF rebuild
                 // below still runs to pick up late reflow (image/font load).
-                if (typeof window.updateChapterBoundaries === 'function') {
-                    window.updateChapterBoundaries();
+                if (typeof window.$TSUNDOKU_OBJECT_NAME?.runtime?.updateChapterBoundaries === 'function') {
+                    window.$TSUNDOKU_OBJECT_NAME.runtime.updateChapterBoundaries();
                 }
 
                 requestAnimationFrame(function() {
-                    if (typeof window.updateChapterBoundaries === 'function') {
-                        window.updateChapterBoundaries();
+                    if (typeof window.$TSUNDOKU_OBJECT_NAME?.runtime?.updateChapterBoundaries === 'function') {
+                        window.$TSUNDOKU_OBJECT_NAME.runtime.updateChapterBoundaries();
                     }
                     if (window.Android && window.Android.onInfiniteScrollAppendComplete) {
                         window.Android.onInfiniteScrollAppendComplete($chapterId);
@@ -3512,7 +3513,7 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
             (function() {
                 var frac = $progress / 100;
                 var viewport = window.innerHeight || document.documentElement.clientHeight;
-                var boundaries = window.chapterBoundaries || [];
+                var boundaries = window.$TSUNDOKU_OBJECT_NAME?.runtime?.chapterBoundaries || [];
                 if (boundaries.length > 1) {
                     // The slider shows per-chapter progress, so seek within the current chapter
                     // (not the whole loaded document) or the landing point won't match the display.

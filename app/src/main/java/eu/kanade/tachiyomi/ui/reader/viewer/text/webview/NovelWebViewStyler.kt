@@ -94,7 +94,7 @@ internal class NovelWebViewStyler(
                 "p", "div", "section", "article", "blockquote",
                 "h1", "h2", "h3", "h4", "h5", "h6", "li", "ul", "ol", "table", "thead", "tbody", "tr", "td", "th",
                 "center",
-            ).joinToString(", ") { "$CHAPTER_TAG_NAME $it:not([class*=\"spoiler\" i]):not(.td-tts-highlight-bg)" } +
+            ).joinToString(", ") { "$CHAPTER_TAG_NAME $it:not([class*=\"spoiler\" i]):not(.tsundoku-tts-highlight-bg)" } +
                 " { background-color: transparent !important; }"
         }
 
@@ -132,7 +132,7 @@ internal class NovelWebViewStyler(
                 $fontInheritOverride
             }
             a:link, a:visited { color: $linkColorHex$styleImportance; }
-            .td-tts-highlight-bg a:link, .td-tts-highlight-bg a:visited { color: inherit$styleImportance; }
+            .tsundoku-tts-highlight-bg a:link, .tsundoku-tts-highlight-bg a:visited { color: inherit$styleImportance; }
             $descendantBackgroundReset
             $headingSizeRules
             $hideChapterTitleCss
@@ -226,6 +226,7 @@ internal class NovelWebViewStyler(
                 "CONTAINER_ID" to TSUNDOKU_CHAPTERS_CONTAINER_ID,
                 "CHAPTER_TAG" to CHAPTER_TAG_NAME.lowercase(),
                 "DIVIDER_CLASS" to CHAPTER_DIVIDER_CLASS,
+                "TSUNDOKU_OBJECT_NAME" to TSUNDOKU_OBJECT_NAME,
             ),
         )
         evaluateJs(js)
@@ -372,6 +373,8 @@ internal class NovelWebViewStyler(
                 "DONE_THRESHOLD" to NovelProgress.DONE_THRESHOLD.toString(),
                 "PROGRESS_EVENT" to NovelWebViewChapterMeta.EVENT_PROGRESS,
                 "PAGED_ENABLED" to preferences.novelPagedMode.get().toString(),
+                "INLINE_LOADING_ID" to NovelWebViewInlineFeedback.ID_INLINE_LOADING,
+                "INLINE_ERROR_ID" to NovelWebViewInlineFeedback.ID_INLINE_ERROR,
             ),
         )
         evaluateJs(js)
@@ -380,7 +383,7 @@ internal class NovelWebViewStyler(
     companion object {
         const val STYLE_ID_CUSTOM = "tsundoku-custom-style"
         const val STYLE_ID_CONTRAST_GUARD = "tsundoku-contrast-guard"
-        const val ID_NEXT_CHAPTER_BTN_CONTAINER = "next-chapter-btn-container"
+        const val ID_NEXT_CHAPTER_BTN_CONTAINER = "tsundoku-next-chapter-button"
 
         // Sentinel URL the injected @font-face points at; resolved by interceptFont() in the
         // WebView's shouldInterceptRequest. Never hits the network.

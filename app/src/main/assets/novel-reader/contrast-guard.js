@@ -75,7 +75,7 @@
     var style = document.createElement('style');
     style.id = '__GUARD_ID__';
     style.textContent =
-        '[data-tsundoku-contrast]:not(#td-c):not(#td-c):not(#td-c):not(.td-tts-highlight-bg, .td-tts-highlight-bg *){color:var(--td-contrast-color)!important}';
+        '[data-tsundoku-contrast]:not(#td-c):not(#td-c):not(#td-c):not(.tsundoku-tts-highlight-bg, .tsundoku-tts-highlight-bg *){color:var(--td-contrast-color)!important}';
     document.head.appendChild(style);
     var root = document.querySelector('tsundoku-chapter') ? 'tsundoku-chapter' : 'body';
     var fixed = 0;

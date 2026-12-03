@@ -189,8 +189,8 @@ internal class NovelWebViewInlineFeedback(
         .replace("\n", "\\n")
 
     companion object {
-        const val ID_INLINE_LOADING = "inline-loading"
-        const val ID_INLINE_ERROR = "inline-error"
+        const val ID_INLINE_LOADING = "tsundoku-inline-loading"
+        const val ID_INLINE_ERROR = "tsundoku-inline-error"
         private const val AUTO_DISMISS_MS = 8_000L
     }
 }
