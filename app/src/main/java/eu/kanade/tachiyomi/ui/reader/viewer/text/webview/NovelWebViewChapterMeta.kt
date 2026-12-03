@@ -7,11 +7,11 @@ import java.net.URI
 internal object NovelWebViewChapterMeta {
 
     const val CHAPTER_TAG_NAME = "tsundoku-chapter"
-    const val CHAPTER_ID_ATTR = "data-chapter-id"
-    const val CHAPTER_TITLE_ATTR = "data-chapter-title"
-    const val CHAPTER_NUMBER_ATTR = "data-chapter-number"
-    const val CHAPTER_PATH_ATTR = "data-chapter-path"
-    const val CHAPTER_URL_ATTR = "data-chapter-url"
+    const val CHAPTER_ID_ATTR = "data-tsundoku-chapter-id"
+    const val CHAPTER_TITLE_ATTR = "data-tsundoku-chapter-title"
+    const val CHAPTER_NUMBER_ATTR = "data-tsundoku-chapter-number"
+    const val CHAPTER_PATH_ATTR = "data-tsundoku-chapter-path"
+    const val CHAPTER_URL_ATTR = "data-tsundoku-chapter-url"
     const val TSUNDOKU_CHAPTER_ATTR = "data-tsundoku-chapter"
     const val CHAPTER_DIVIDER_CLASS = "tsundoku-chapter-divider"
     const val TSUNDOKU_CHAPTERS_CONTAINER_ID = "tsundoku-chapters-container"
@@ -248,7 +248,7 @@ internal object NovelWebViewChapterMeta {
                 goToElement: function(el) {
                     if (!el) return;
                     var paged = window.$TSUNDOKU_OBJECT_NAME.runtime.$TSUNDOKU_PAGING_ENABLED_KEY;
-                    if (paged && window.__tdPagedGoToElement) window.__tdPagedGoToElement(el);
+                    if (paged && window.__tsundokuPagedGoToElement) window.__tsundokuPagedGoToElement(el);
                     else el.scrollIntoView({ block: 'start' });
                 },
             };

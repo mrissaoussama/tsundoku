@@ -182,8 +182,8 @@ internal object NovelWebViewDocumentBuilder {
                         transition: opacity 150ms ease;
                         z-index: 2147483647;
                     }
-                    .tsundoku-paged-chapter-transition[data-side="start"] { left: 0; }
-                    .tsundoku-paged-chapter-transition[data-side="end"] { right: 0; }
+                    .tsundoku-paged-chapter-transition[data-tsundoku-side="start"] { left: 0; }
+                    .tsundoku-paged-chapter-transition[data-tsundoku-side="end"] { right: 0; }
                     .tsundoku-paged-chapter-transition.tsundoku-visible {
                         opacity: 1;
                     }

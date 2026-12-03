@@ -464,7 +464,7 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
 
         val jsCode = """
             (function() {
-                var state = window.__tdTtsState || (window.__tdTtsState = {});
+                var state = window.__tsundokuTtsState || (window.__tsundokuTtsState = {});
                 if (!state.styleEl) {
                     state.styleEl = document.createElement('style');
                     state.styleEl.id = 'tsundoku-tts-highlight-style';
@@ -506,8 +506,8 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
                     var pagedActive = window.$TSUNDOKU_OBJECT_NAME &&
                         window.$TSUNDOKU_OBJECT_NAME.runtime &&
                         window.$TSUNDOKU_OBJECT_NAME.runtime.pagingEnabled;
-                    if (pagedActive && window.__tdPagedGoToElement) {
-                        window.__tdPagedGoToElement(target);
+                    if (pagedActive && window.__tsundokuPagedGoToElement) {
+                        window.__tsundokuPagedGoToElement(target);
                     } else {
                         target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
                     }
@@ -522,7 +522,7 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
         evaluateJavascriptSafe(
             """
             (function() {
-                var state = window.__tdTtsState;
+                var state = window.__tsundokuTtsState;
                 if (state && state.currentEl) {
                     state.currentEl.classList.remove('tsundoku-tts-highlight-bg', 'tsundoku-tts-highlight-underline', 'tsundoku-tts-highlight-outline');
                     state.currentEl = null;
@@ -552,7 +552,7 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
             return
         }
         val chapterId = currentPage?.chapter?.chapter?.id ?: return
-        evaluateJavascriptSafe(findEngineJs(chapterId) + "window.__tdFind.prepare(${quoteForJson(q)});") { result ->
+        evaluateJavascriptSafe(findEngineJs(chapterId) + "window.__tsundokuFind.prepare(${quoteForJson(q)});") { result ->
             if (generation != findRequestGeneration) return@evaluateJavascriptSafe
             val (count, _) = parseFindResult(result)
             if (count > 0) stepFind(1, generation) else activity.onNovelFindResult(0, -1)
@@ -569,7 +569,7 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
         evaluateJavascriptSafe(
             buildString {
                 if (chapterId != null) append(findEngineJs(chapterId))
-                append("if (window.__tdFind) { window.__tdFind.clear(); }")
+                append("if (window.__tsundokuFind) { window.__tsundokuFind.clear(); }")
             },
         )
         activity.onNovelFindResult(0, -1)
@@ -577,7 +577,7 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
 
     private fun stepFind(dir: Int, generation: Int) {
         val chapterId = currentPage?.chapter?.chapter?.id ?: return
-        evaluateJavascriptSafe(findEngineJs(chapterId) + "window.__tdFind.go($dir);") { result ->
+        evaluateJavascriptSafe(findEngineJs(chapterId) + "window.__tsundokuFind.go($dir);") { result ->
             if (generation != findRequestGeneration) return@evaluateJavascriptSafe
             parseFindResult(result).let { (total, current) ->
                 if (total > 0) activity.onNovelFindResult(total, current)
@@ -599,7 +599,7 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
     /**
      * The find engine, idempotently installed on window. Works against the same paragraph
      * enumeration as the TTS highlight so scrolling behaves identically (paged mode uses
-     * __tdPagedGoToElement; scroll mode uses window.scrollTo).
+     * __tsundokuPagedGoToElement; scroll mode uses window.scrollTo).
      */
     private fun findEngineJs(chapterId: Long): String {
         val tagName = NovelWebViewChapterMeta.CHAPTER_TAG_NAME
@@ -607,11 +607,11 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
         return """
             (function() {
                 var chapterId = '$chapterId';
-                if (window.__tdFind) {
-                    window.__tdFind.setChapter(chapterId);
+                if (window.__tsundokuFind) {
+                    window.__tsundokuFind.setChapter(chapterId);
                     return;
                 }
-                var S = window.__tdFindState || (window.__tdFindState = {
+                var S = window.__tsundokuFindState || (window.__tsundokuFindState = {
                     chapterId: null,
                     matches: [],
                     current: -1,
@@ -623,12 +623,12 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
                 function ensureStyle() {
                     if (S.styleEl) { return; }
                     S.styleEl = document.createElement('style');
-                    S.styleEl.id = 'td-find-style';
+                    S.styleEl.id = 'tsundoku-find-style';
                     S.styleEl.textContent =
-                        '.td-find-match{background:rgba(255,145,0,.35);border-radius:3px;}' +
-                        '.td-find-current{background:rgba(255,145,0,.95);color:#101010;border-radius:3px;}' +
-                        '::highlight(td-find-all){background-color:rgba(255,145,0,.35);}' +
-                        '::highlight(td-find-current){background-color:rgba(255,145,0,.95);color:#101010;}';
+                        '.tsundoku-find-match{background:rgba(255,145,0,.35);border-radius:3px;}' +
+                        '.tsundoku-find-current{background:rgba(255,145,0,.95);color:#101010;border-radius:3px;}' +
+                        '::highlight(tsundoku-find-all){background-color:rgba(255,145,0,.35);}' +
+                        '::highlight(tsundoku-find-current){background-color:rgba(255,145,0,.95);color:#101010;}';
                     document.head.appendChild(S.styleEl);
                 }
 
@@ -717,8 +717,8 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
 
                 function clearHighlights() {
                     if (!supportsHighlights()) { return; }
-                    CSS.highlights.delete('td-find-all');
-                    CSS.highlights.delete('td-find-current');
+                    CSS.highlights.delete('tsundoku-find-all');
+                    CSS.highlights.delete('tsundoku-find-current');
                 }
 
                 function rangeFor(nodes, offset, len) {
@@ -761,12 +761,12 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
                     for (var i = 0; i < S.matches.length; i++) {
                         if (S.matches[i].range) { all.add(S.matches[i].range); }
                     }
-                    CSS.highlights.set('td-find-all', all);
+                    CSS.highlights.set('tsundoku-find-all', all);
                     var current = S.matches[S.current];
                     if (current && current.range) {
                         var cur = new Highlight();
                         cur.add(current.range);
-                        CSS.highlights.set('td-find-current', cur);
+                        CSS.highlights.set('tsundoku-find-current', cur);
                     }
                     return true;
                 }
@@ -823,7 +823,7 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
                             if (localEnd < len) { selected.splitText(localEnd); }
                             if (localStart > 0) { selected = selected.splitText(localStart); }
                             var span = document.createElement('span');
-                            span.className = 'td-find-match td-find-current';
+                            span.className = 'tsundoku-find-match tsundoku-find-current';
                             selected.parentNode.replaceChild(span, selected);
                             span.appendChild(selected);
                             S.spans.push(span);
@@ -836,8 +836,8 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
 
                 function scrollToEl(el) {
                     var T = window.$TSUNDOKU_OBJECT_NAME;
-                    if (T && T.runtime && T.runtime.pagingEnabled && window.__tdPagedGoToElement) {
-                        window.__tdPagedGoToElement(el);
+                    if (T && T.runtime && T.runtime.pagingEnabled && window.__tsundokuPagedGoToElement) {
+                        window.__tsundokuPagedGoToElement(el);
                     } else {
                         el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
                     }
@@ -846,8 +846,8 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
                 function scrollToRange(range) {
                     var T = window.$TSUNDOKU_OBJECT_NAME;
                     var el = range.startContainer.parentElement || range.startContainer.parentNode;
-                    if (T && T.runtime && T.runtime.pagingEnabled && window.__tdPagedGoToElement && el) {
-                        window.__tdPagedGoToElement(el);
+                    if (T && T.runtime && T.runtime.pagingEnabled && window.__tsundokuPagedGoToElement && el) {
+                        window.__tsundokuPagedGoToElement(el);
                         return;
                     }
                     var rect = range.getBoundingClientRect();
@@ -894,7 +894,7 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
                     S.current = -1;
                 }
 
-                window.__tdFind = { setChapter: setChapter, prepare: prepare, go: go, clear: clearAll };
+                window.__tsundokuFind = { setChapter: setChapter, prepare: prepare, go: go, clear: clearAll };
             })();
         """.trimIndent()
     }
@@ -1310,7 +1310,7 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
                 val paged = isPagedModeActive()
                 styler.injectStyles(keepPosition = keepPosition && !paged)
                 if (paged) {
-                    evaluateJavascriptSafe("if (window.__tdPagedRepaginate) window.__tdPagedRepaginate();")
+                    evaluateJavascriptSafe("if (window.__tsundokuPagedRepaginate) window.__tsundokuPagedRepaginate();")
                 }
             },
             onScriptChanged = {
@@ -1386,7 +1386,7 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
 
             if (isPagedModeActive()) {
                 evaluateJavascriptSafe(
-                    "if (window.__tdPagedRestoreRatio) window.__tdPagedRestoreRatio($progress, $token);",
+                    "if (window.__tsundokuPagedRestoreRatio) window.__tsundokuPagedRestoreRatio($progress, $token);",
                 )
                 webView.postDelayed({ liftRestoreGuard(token) }, 3000)
                 return
@@ -1443,7 +1443,7 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
             activity.onNovelProgressChanged(0f)
             if (isPagedModeActive()) {
                 evaluateJavascriptSafe(
-                    "if (window.__tdPagedRestoreRatio) window.__tdPagedRestoreRatio(0, $token);",
+                    "if (window.__tsundokuPagedRestoreRatio) window.__tsundokuPagedRestoreRatio(0, $token);",
                 )
                 webView.postDelayed({ liftRestoreGuard(token) }, 3000)
                 return
@@ -1589,7 +1589,7 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
                         // Paged mode never has scroll room (docHeight - viewport is always ~0),
                         // so "short" means "fits on one page" instead. Require p.restored: before
                         // that, pageCount still holds its unmeasured default of 1.
-                        var pd = window.__tdPaged;
+                        var pd = window.__tsundokuPaged;
                         return !!(pd && pd.restored && typeof pd.pageCount === 'number' && pd.pageCount <= 1);
                     }
                     var docHeight = Math.max(
@@ -1620,7 +1620,7 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
                     resizeObserver.disconnect();
                 }
                 function deadline(remainingRetries) {
-                    if ($isPaged && !called && !(window.__tdPaged && window.__tdPaged.restored) && remainingRetries > 0) {
+                    if ($isPaged && !called && !(window.__tsundokuPaged && window.__tsundokuPaged.restored) && remainingRetries > 0) {
                         setTimeout(function() { deadline(remainingRetries - 1); }, 150);
                         return;
                     }
@@ -1688,7 +1688,7 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
         if (previousChapterId != chapterId) {
             findRequestGeneration++
             activity.dismissFindBar()
-            evaluateJavascriptSafe("if (window.__tdFind) { window.__tdFind.clear(); }")
+            evaluateJavascriptSafe("if (window.__tsundokuFind) { window.__tsundokuFind.clear(); }")
             activity.onNovelFindResult(0, -1)
         }
         lastPreloadRequestedNextChapterId = null
@@ -2054,7 +2054,7 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
         loadedDocumentHasChapter = chapterId != -1L
 
         // A fresh document discards the old find engine state along with the old DOM.
-        evaluateJavascriptSafe("if (window.__tdFind) { window.__tdFind.clear(); }")
+        evaluateJavascriptSafe("if (window.__tsundokuFind) { window.__tsundokuFind.clear(); }")
         activity.onNovelFindResult(0, -1)
 
         // Inputs are gathered on Main (touch viewer state), but the heavy work - the image-URL
@@ -2498,8 +2498,8 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
 
         val script = """
             (function() {
-                if (window.__tdPagedSetSuspended) {
-                    window.__tdPagedSetSuspended('$isEditing' === 'true');
+                if (window.__tsundokuPagedSetSuspended) {
+                    window.__tsundokuPagedSetSuspended('$isEditing' === 'true');
                 }
                 function enableEdit() {
                     document.designMode = 'off';
@@ -2913,7 +2913,7 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
     // crossing found no adjacent chapter - no document reload is coming to clear them on its own.
     private fun releasePagedEdgeTransition() {
         evaluateJavascriptSafe(
-            "(function(){ if (window.__tdPagedReleaseEdgeTransition) window.__tdPagedReleaseEdgeTransition(); })();",
+            "(function(){ if (window.__tsundokuPagedReleaseEdgeTransition) window.__tsundokuPagedReleaseEdgeTransition(); })();",
             null,
         )
     }
@@ -3350,7 +3350,7 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
     private var pagedDragActive = false
 
     // Live finger-follow for paged mode: forwards each touch move as a fraction of the WebView's
-    // own width to paged-reader.js's __tdPagedDragTo, which drives the transform in real time
+    // own width to paged-reader.js's __tsundokuPagedDragTo, which drives the transform in real time
     // (LNReader-style, instead of only reacting after a completed fling).
     private fun handlePagedDragTouch(event: MotionEvent, viewWidthPx: Int) {
         when (event.actionMasked) {
@@ -3372,7 +3372,7 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
                 }
                 if (pagedDragActive && viewWidthPx > 0) {
                     val fraction = dx / viewWidthPx.toFloat()
-                    evaluateJavascriptSafe("if (window.__tdPagedDragTo) window.__tdPagedDragTo($fraction);")
+                    evaluateJavascriptSafe("if (window.__tsundokuPagedDragTo) window.__tsundokuPagedDragTo($fraction);")
                 }
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
@@ -3385,7 +3385,7 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
                     } else {
                         (event.x - pagedDragStartX) / viewWidthPx.toFloat()
                     }
-                    evaluateJavascriptSafe("if (window.__tdPagedDragRelease) window.__tdPagedDragRelease($fraction);")
+                    evaluateJavascriptSafe("if (window.__tsundokuPagedDragRelease) window.__tsundokuPagedDragRelease($fraction);")
                 }
                 pagedDragDetermined = false
                 pagedDragActive = false
@@ -3418,7 +3418,7 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
         evaluateJavascriptSafe(
             """
             (function() {
-                var s = window.__tdAutoScroll || (window.__tdAutoScroll = {});
+                var s = window.__tsundokuAutoScroll || (window.__tsundokuAutoScroll = {});
                 s.pxPerSec = $pxPerSec;
                 if (s.running) return;
                 s.running = true;
@@ -3451,7 +3451,7 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
                 return@postDelayed
             }
             evaluateJavascriptSafe(
-                "(function(){ return !!(window.__tdAutoScroll && window.__tdAutoScroll.running); })();",
+                "(function(){ return !!(window.__tsundokuAutoScroll && window.__tsundokuAutoScroll.running); })();",
             ) { running ->
                 if (!isAutoScrolling || session != autoScrollSession || attempt != autoScrollStartAttempt) {
                     return@evaluateJavascriptSafe
@@ -3474,7 +3474,7 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
         evaluateJavascriptSafe(
             """
             (function() {
-                var s = window.__tdAutoScroll;
+                var s = window.__tsundokuAutoScroll;
                 if (s) { s.running = false; if (s.raf) cancelAnimationFrame(s.raf); }
             })();
             """.trimIndent(),
@@ -3503,7 +3503,7 @@ class NovelWebViewViewer(val activity: ReaderActivity) : Viewer {
             // to a page via the same ratio math restoreScrollPosition uses, against the CURRENT
             // pageCount (not a raw saved page index), so it's correct regardless of font size etc.
             evaluateJavascriptSafe(
-                "if (window.__tdPagedRepaginate) window.__tdPagedRepaginate($progress / 100);",
+                "if (window.__tsundokuPagedRepaginate) window.__tsundokuPagedRepaginate($progress / 100);",
             )
             return
         }

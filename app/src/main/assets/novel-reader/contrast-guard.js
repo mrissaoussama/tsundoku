@@ -69,13 +69,13 @@
         var saved = el.getAttribute('data-tsundoku-contrast');
         if (saved) el.style.setProperty('color', saved, 'important');
         el.removeAttribute('data-tsundoku-contrast');
-        el.style.removeProperty('--td-contrast-color');
+        el.style.removeProperty('--tsundoku-contrast-color');
     });
     // The :not(#id) parts only raise specificity above the site's own !important rules.
     var style = document.createElement('style');
     style.id = '__GUARD_ID__';
     style.textContent =
-        '[data-tsundoku-contrast]:not(#td-c):not(#td-c):not(#td-c):not(.tsundoku-tts-highlight-bg, .tsundoku-tts-highlight-bg *){color:var(--td-contrast-color)!important}';
+        '[data-tsundoku-contrast]:not(#tsundoku-c):not(#tsundoku-c):not(#tsundoku-c):not(.tsundoku-tts-highlight-bg, .tsundoku-tts-highlight-bg *){color:var(--tsundoku-contrast-color)!important}';
     document.head.appendChild(style);
     var root = document.querySelector('tsundoku-chapter') ? 'tsundoku-chapter' : 'body';
     var fixed = 0;
@@ -89,7 +89,7 @@
         var inline = el.style.getPropertyPriority('color') === 'important' ? el.style.getPropertyValue('color') : '';
         if (inline) el.style.removeProperty('color');
         el.setAttribute('data-tsundoku-contrast', inline);
-        el.style.setProperty('--td-contrast-color', readableColor(bg));
+        el.style.setProperty('--tsundoku-contrast-color', readableColor(bg));
         fixed++;
     });
     if (!fixed) style.remove();

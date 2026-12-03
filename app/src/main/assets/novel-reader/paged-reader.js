@@ -72,12 +72,12 @@
     })(T.config.paged || {});
     var cfg = T.config.paged;
 
-    var p = window.__tdPaged || (window.__tdPaged = {});
+    var p = window.__tsundokuPaged || (window.__tsundokuPaged = {});
     p.pageIndex = p.pageIndex || 0;
     p.pageCount = p.pageCount || 1;
     p.lastRatio = (typeof p.lastRatio === 'number') ? p.lastRatio : 0;
     // Guards the ResizeObserver/window-resize auto-repaginate below from firing before
-    // restoreScrollPosition's first __tdPagedRestoreRatio call has set the real lastRatio.
+    // restoreScrollPosition's first __tsundokuPagedRestoreRatio call has set the real lastRatio.
     p.restored = p.restored || false;
 
     function container() {
@@ -338,7 +338,7 @@
     // side: 'start' (revealing the previous chapter, chevron points left) or 'end' (next
     // chapter, chevron flipped to point right).
     function setChapterTransitionSide(el, side) {
-        el.setAttribute('data-side', side);
+        el.setAttribute('data-tsundoku-side', side);
         el.firstElementChild.style.transform = side === 'end' ? 'scaleX(-1)' : '';
     }
 
@@ -352,7 +352,7 @@
     }
 
     // Live drag-follow (finger tracking, not fling-triggered): Kotlin forwards raw touch deltas
-    // as a fraction of the WebView's own width via __tdPagedDragTo/__tdPagedDragRelease, called
+    // as a fraction of the WebView's own width via __tsundokuPagedDragTo/__tsundokuPagedDragRelease, called
     // on every ACTION_MOVE / on ACTION_UP.
     var drag = null;
 
@@ -361,7 +361,7 @@
         return cfg.edgeMaxDampedFraction * (1 - 1 / (1 + 3 * x));
     }
 
-    window.__tdPagedDragTo = function (rawFraction) {
+    window.__tsundokuPagedDragTo = function (rawFraction) {
         if (!enabled || !p.restored) return;
         if (!drag) {
             // pageWidth()/container() force a layout read - cache both for the gesture's
@@ -402,7 +402,7 @@
         }
     };
 
-    window.__tdPagedDragRelease = function (rawFraction) {
+    window.__tsundokuPagedDragRelease = function (rawFraction) {
         if (!drag) return;
         var baseIndex = drag.baseIndex;
         var pc = drag.pageCount;
@@ -510,23 +510,23 @@
     // Called from Kotlin when an edge crossing found no adjacent chapter to switch to (already at
     // the first/last chapter) - releases the latch and hides the chevron since no document reload
     // is coming to clear them on its own.
-    window.__tdPagedReleaseEdgeTransition = function () {
+    window.__tsundokuPagedReleaseEdgeTransition = function () {
         edgeTransitionPending = false;
         hideChapterTransition();
         landOnPage(p.pageIndex, p.pageCount, true);
     };
 
     runtime.pagingEnabled = enabled;
-    window.__tdPagedSetSuspended = setSuspended;
+    window.__tsundokuPagedSetSuspended = setSuspended;
     // Guarded like goToPage/dragTo/goToElement - a seek before restore lands would get clobbered.
-    window.__tdPagedRepaginate = function (ratio) {
+    window.__tsundokuPagedRepaginate = function (ratio) {
         if (!p.restored) return;
         repaginate(ratio);
     };
     // Called from Kotlin's TTS highlight-follow with the highlighted element: turns to the page
     // containing it (animated), clamped within the current pageCount so it can't itself trigger a
     // chapter switch (TTS's own chapter handoff in Kotlin already owns that).
-    window.__tdPagedGoToElement = function (el) {
+    window.__tsundokuPagedGoToElement = function (el) {
         if (!enabled || !p.restored) return;
         var idx = pageOfElement(el);
         if (idx === null) return;
@@ -539,7 +539,7 @@
     // Called from Kotlin's restoreScrollPosition when paged mode is active, with the saved
     // percent (0-1) - waits for the container to have real width before landing on the target
     // page, then signals completion the same way the scroll-mode restore does.
-    window.__tdPagedRestoreRatio = function (ratio, token) {
+    window.__tsundokuPagedRestoreRatio = function (ratio, token) {
         var settled = false;
         var ro = null;
         function done() {
@@ -599,7 +599,7 @@
 
     document.documentElement.classList.add(PAGED_CLASS);
     // Structure only - no repagination here. The initial page position is always driven by
-    // Kotlin's restoreScrollPosition() calling __tdPagedRestoreRatio() right after this script
+    // Kotlin's restoreScrollPosition() calling __tsundokuPagedRestoreRatio() right after this script
     // evaluates; self-repaginating here too would race that call and stomp the restored position.
     container();
     applyColumnLayout();

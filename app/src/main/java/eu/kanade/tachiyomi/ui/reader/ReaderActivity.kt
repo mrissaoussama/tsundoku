@@ -1929,7 +1929,7 @@ class ReaderActivity : BaseActivity() {
         if (isPagedActive(state)) state.novelPageCount else 0
 
     // Called right before a paged-mode chapter switch starts: the new chapter's page info only
-    // arrives later (async, once __tdPagedRestoreRatio finishes), so without this the status bar
+    // arrives later (async, once __tsundokuPagedRestoreRatio finishes), so without this the status bar
     // would keep showing the outgoing chapter's page index/count in the meantime.
     private fun resetNovelPageInfoIfPaged() {
         if (isPagedActive(viewModel.state.value)) {

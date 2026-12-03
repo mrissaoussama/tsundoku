@@ -1,8 +1,8 @@
 // In-page "#id" links within a chapter.
 
 (function () {
-    if (window.__tdFragmentLinksInstalled) return;
-    window.__tdFragmentLinksInstalled = true;
+    if (window.__tsundokuFragmentLinksInstalled) return;
+    window.__tsundokuFragmentLinksInstalled = true;
 
     function cssEscape(value) {
         if (window.CSS && CSS.escape) return CSS.escape(value);

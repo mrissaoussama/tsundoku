@@ -241,7 +241,7 @@ internal class NovelWebViewStyler(
                     "document.querySelectorAll('[data-tsundoku-contrast]').forEach(function(e){" +
                     "var v=e.getAttribute('data-tsundoku-contrast');" +
                     "if(v)e.style.setProperty('color',v,'important');" +
-                    "e.style.removeProperty('--td-contrast-color');" +
+                    "e.style.removeProperty('--tsundoku-contrast-color');" +
                     "e.removeAttribute('data-tsundoku-contrast');});})();",
             )
             return
